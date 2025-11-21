@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
-import { UrlInput } from "./components/features/UrlInput.jsx";
 import { useCopyToClipboard } from "./hooks/useCopyToClipboard.js";
+import { shortenUrl } from "./services/api.js";
+import { UrlInput } from "./components/features/UrlInput.jsx";
 import './App.css'
 
 function App() {
@@ -15,14 +16,13 @@ function App() {
           setError(null);
 
           console.log("Submitting URL:", url);
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          const mockResponse = {
-              originalUrl: url,
-              shortUrl: 'https://mysite.com/abc123',
-              shortCode: 'abc123',
-          };
+          const response = await shortenUrl(url);
 
-          setShortenedUrl(mockResponse);
+          setShortenedUrl({
+            originalUrl: response.originalUrl || url,
+            shortUrl: response.shortUrl,
+            shortCode: response.shortCode,
+          });
       } catch (error) {
           setError("An error occurred on url short. Please try again");
           console.error("Error:", error);
